@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>のし・贈答マナー 早見 — 用途から表書き・水引を確認</title>
+<style>
+  :root{--bg:#0f1117;--card:#1a1d27;--card2:#232734;--ink:#e8eaf0;--sub:#9aa3b8;--accent:#c9a24b;--line:#2c3142}
+  @media (prefers-color-scheme:light){:root{--bg:#f7f5f0;--card:#fff;--card2:#efebe2;--ink:#241f16;--sub:#6a6253;--line:#e5ded0}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.7}
+  header{max-width:760px;margin:0 auto;padding:28px 20px 6px}
+  h1{font-size:1.5rem;margin:0 0 4px}.lead{color:var(--sub);font-size:.92rem;margin:0}
+  main{max-width:760px;margin:0 auto;padding:12px 20px 60px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+  label{display:block;font-size:.85rem;color:var(--sub);margin:10px 0 4px}
+  select{width:100%;padding:11px 12px;background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:1rem}
+  .grid{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;margin-top:10px}
+  .grid div.k{color:var(--sub);font-size:.9rem}
+  .grid div.v{font-weight:700}
+  .mizu{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.85rem;font-weight:700}
+  .mizu.red{background:rgba(201,162,75,.2);color:var(--accent)}
+  .mizu.black{background:rgba(120,130,150,.25);color:#aab}
+  .notes{font-size:.9rem;margin-top:14px}.notes li{margin:6px 0}
+  .disc{color:var(--sub);font-size:.8rem;margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+  .foot{color:var(--sub);font-size:.8rem;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎍 のし・贈答マナー 早見</h1>
+  <p class="lead">贈る場面を選ぶと、表書き・水引の種類・のしの有無・一般的な金額目安を表示します。慣習上の一般例で、地域・宗派により異なります。</p>
+</header>
+<main>
+  <div class="card">
+    <label>贈る場面</label>
+    <select id="scene"></select>
+    <div class="grid">
+      <div class="k">表書き</div><div class="v" id="omote">—</div>
+      <div class="k">水引</div><div class="v" id="mizu">—</div>
+      <div class="k">のし</div><div class="v" id="nosi">—</div>
+      <div class="k">金額の目安</div><div class="v" id="price">—</div>
+    </div>
+    <ul class="notes" id="notes"></ul>
+    <div class="disc">※ 表書き・水引は全国的に紹介される一般例です。正式には地域の慣習・宗派・贈る相手との関係で変わります。
+      迷う場合は購入店（百貨店等）で用途を伝えて確認するのが確実です。</div>
+  </div>
+  <p class="foot">計算・判定はすべてこの端末内で行われます。</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  // 水引: 紅白蝶結び=何度あってもよい祝い / 紅白結び切り=一度きりの祝い / 黒白(双銀)結び切り=弔事
+  var DATA=[
+    {k:"birth", name:"出産祝い", omote:"御出産御祝", mizu:"紅白 蝶結び", mizuC:"red", nosi:"あり", price:"5,000〜10,000円（友人・同僚）",
+      notes:["出産は繰り返しあってよい慶事なので蝶結び。","退院後〜お宮参り(生後1か月)頃までに。"]},
+    {k:"wedding", name:"結婚祝い（品物）", omote:"寿／御結婚御祝", mizu:"紅白 結び切り(10本)", mizuC:"red", nosi:"あり", price:"品物の場合 5,000〜30,000円程度",
+      notes:["結婚は一度きりを願うため結び切り。本数は10本（両家が結ばれる意）。","割れ物・刃物は避けられる傾向（近年は本人の希望を優先）。"]},
+    {k:"oseibo", name:"お中元・お歳暮", omote:"御中元／御歳暮", mizu:"紅白 蝶結び", mizuC:"red", nosi:"あり", price:"3,000〜5,000円が中心",
+      notes:["日頃の感謝を伝える贈り物。時期を過ぎたら『暑中御見舞』『御年賀』等に。","喪中でも贈ってよいとされます（表書きは控えめに）。"]},
+    {k:"nyugaku", name:"入学・卒業祝い", omote:"御入学御祝／御卒業御祝", mizu:"紅白 蝶結び", mizuC:"red", nosi:"あり", price:"5,000〜10,000円（親族）",
+      notes:["成長の節目を祝う慶事。蝶結び。","現金・図書カード・品物いずれも可。"]},
+    {k:"kaiten", name:"開店・開業祝い", omote:"御祝／祝御開店", mizu:"紅白 蝶結び", mizuC:"red", nosi:"あり", price:"10,000〜30,000円",
+      notes:["発展を願う慶事。蝶結び。","火を連想させる赤い花や品は避けられることがあります。"]},
+    {k:"kouden", name:"香典（弔事）", omote:"御霊前（仏式）／御花料（キリスト教）", mizu:"黒白 結び切り", mizuC:"black", nosi:"なし", price:"5,000〜10,000円（一般的な関係）",
+      notes:["弔事は繰り返さないことを願い結び切り。のしは付けません。","宗派で表書きが異なります。四十九日以降は『御仏前』。"]},
+    {k:"koudenkaeshi", name:"香典返し・法要", omote:"志／満中陰志", mizu:"黒白 結び切り", mizuC:"black", nosi:"なし", price:"いただいた額の半分〜1/3（半返し）",
+      notes:["お返しは忌明け(四十九日)後が一般的。","関西では黄白の水引を用いる地域もあります。"]},
+    {k:"omimai", name:"お見舞い", omote:"御見舞", mizu:"紅白 結び切り（または水引なし）", mizuC:"red", nosi:"なし", price:"3,000〜10,000円",
+      notes:["病気・けがが繰り返さぬよう結び切り。蝶結びは避けます。","のしは付けないのが一般的。新札は避ける配慮をする人もいます。"]},
+    {k:"naihsi", name:"内祝い（お返し全般）", omote:"内祝", mizu:"用途に合わせる", mizuC:"red", nosi:"あり", price:"いただいた額の半分程度（半返し）",
+      notes:["お祝いをいただいたお返し。表書きは『内祝』が基本。","出産内祝いには子の名前を書き添えることがあります。"]}
+  ];
+
+  function fill(){
+    $("scene").innerHTML = DATA.map(function(d){return '<option value="'+d.k+'">'+d.name+'</option>';}).join("");
+    show();
+  }
+  function show(){
+    var d=DATA.filter(function(x){return x.k===$("scene").value;})[0]||DATA[0];
+    $("omote").textContent=d.omote;
+    $("mizu").innerHTML='<span class="mizu '+d.mizuC+'">'+d.mizu+'</span>';
+    $("nosi").textContent=d.nosi;
+    $("price").textContent=d.price;
+    $("notes").innerHTML=d.notes.map(function(n){return "<li>"+n+"</li>";}).join("");
+  }
+  $("scene").addEventListener("change",show);
+  fill();
+})();
+</script>
+</body>
+</html>
